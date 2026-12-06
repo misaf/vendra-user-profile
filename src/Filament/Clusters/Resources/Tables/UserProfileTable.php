@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Misaf\VendraUserProfile\Filament\Clusters\Resources\Tables;
+
+use Filament\Actions\ActionGroup;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\Column;
+use Filament\Tables\Columns\ColumnGroup;
+use Filament\Tables\Columns\Layout\Component as LayoutComponent;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\QueryBuilder;
+use Filament\Tables\Filters\QueryBuilder\Constraints\RelationshipConstraint;
+use Filament\Tables\Filters\QueryBuilder\Constraints\RelationshipConstraint\Operators\IsRelatedToOperator;
+use Filament\Tables\Table;
+use Misaf\VendraSupport\Filament\Tables\Columns\CreatedAtColumn;
+use Misaf\VendraSupport\Filament\Tables\Columns\DescriptionColumn;
+use Misaf\VendraSupport\Filament\Tables\Columns\IsActiveToggleColumn;
+use Misaf\VendraSupport\Filament\Tables\Columns\IsDefaultIconColumn;
+use Misaf\VendraSupport\Filament\Tables\Columns\NameColumn;
+use Misaf\VendraSupport\Filament\Tables\Columns\RowIndexColumn;
+use Misaf\VendraSupport\Filament\Tables\Columns\UpdatedAtColumn;
+use Misaf\VendraSupport\Filament\Tables\Filters\QueryBuilder\Constraints\IsActiveConstraint;
+use Misaf\VendraSupport\Filament\Tables\Filters\QueryBuilder\Constraints\IsDefaultConstraint;
+use Misaf\VendraSupport\Filament\Tables\Filters\QueryBuilder\Constraints\NameConstraint;
+use Misaf\VendraSupport\Filament\Tables\Filters\QueryBuilder\Constraints\SlugConstraint;
+
+final class UserProfileTable
+{
+    public static function configure(Table $table): Table
+    {
+        /**
+         * @var array<int, Column|ColumnGroup|LayoutComponent> $columns
+         */
+        $columns = [
+            RowIndexColumn::make(),
+
+            TextColumn::make('user.username')
+                ->alignStart()
+                ->badge()
+                ->expandableLimitedList()
+                ->icon(Heroicon::UserGroup)
+                ->label(__('vendra-user-profile::table.columns.user'))
+                ->limitList(2)
+                ->listWithLineBreaks(),
+
+            NameColumn::make()
+                ->searchable()
+                ->sortable(),
+
+            DescriptionColumn::make(),
+
+            IsDefaultIconColumn::make(),
+
+            IsActiveToggleColumn::make(),
+
+            CreatedAtColumn::make(),
+
+            UpdatedAtColumn::make(),
+        ];
+
+        return $table
+            ->columns($columns)
+            ->description(__('vendra-user-profile::tables.description.user_profiles'))
+            ->emptyStateHeading(__('vendra-user-profile::tables.empty_state.heading.user_profiles'))
+            ->emptyStateDescription(__('vendra-user-profile::tables.empty_state.description.user_profiles'))
+            ->emptyStateIcon(Heroicon::OutlinedIdentification)
+            ->filters(
+                [
+                    QueryBuilder::make()
+                        ->constraints([
+                            NameConstraint::make(),
+
+                            RelationshipConstraint::make('user')
+                                ->selectable(
+                                    IsRelatedToOperator::make()
+                                        ->preload()
+                                        ->searchable()
+                                        ->titleAttribute('username'),
+                                ),
+                            SlugConstraint::make(),
+                            IsDefaultConstraint::make(),
+                            IsActiveConstraint::make(),
+                        ]),
+                ],
+                layout: FiltersLayout::AboveContentCollapsible,
+            )
+            ->recordActions([
+                ActionGroup::make([
+                    ViewAction::make(),
+
+                    EditAction::make(),
+
+                    DeleteAction::make(),
+                ]),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                ]),
+            ])
+            ->defaultSort(column: 'id', direction: 'desc');
+    }
+}

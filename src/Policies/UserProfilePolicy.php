@@ -4,67 +4,29 @@ declare(strict_types=1);
 
 namespace Misaf\VendraUserProfile\Policies;
 
-use Illuminate\Auth\Access\HandlesAuthorization;
-use Illuminate\Contracts\Auth\Access\Authorizable;
+use Misaf\VendraSupport\Authorization\AuthorizesCreateAbilities;
+use Misaf\VendraSupport\Authorization\AuthorizesDeleteAbilities;
+use Misaf\VendraSupport\Authorization\AuthorizesForceDeleteAbilities;
+use Misaf\VendraSupport\Authorization\AuthorizesRestoreAbilities;
+use Misaf\VendraSupport\Authorization\AuthorizesSandboxMode;
+use Misaf\VendraSupport\Authorization\AuthorizesUpdateAbilities;
+use Misaf\VendraSupport\Authorization\AuthorizesViewAbilities;
+use Misaf\VendraSupport\Authorization\ResolvesPolicyPermissions;
 use Misaf\VendraUserProfile\Enums\UserProfilePolicyEnum;
-use Misaf\VendraUserProfile\Models\UserProfile;
 
 final class UserProfilePolicy
 {
-    use HandlesAuthorization;
+    use AuthorizesCreateAbilities;
+    use AuthorizesDeleteAbilities;
+    use AuthorizesForceDeleteAbilities;
+    use AuthorizesRestoreAbilities;
+    use AuthorizesSandboxMode;
+    use AuthorizesUpdateAbilities;
+    use AuthorizesViewAbilities;
+    use ResolvesPolicyPermissions;
 
-    public function create(Authorizable $user): bool
+    protected static function permissionEnum(): string
     {
-        return $user->can(UserProfilePolicyEnum::CREATE->value);
-    }
-
-    public function delete(Authorizable $user, UserProfile $userProfile): bool
-    {
-        return $user->can(UserProfilePolicyEnum::DELETE->value);
-    }
-
-    public function deleteAny(Authorizable $user): bool
-    {
-        return $user->can(UserProfilePolicyEnum::DELETE_ANY->value);
-    }
-
-    public function forceDelete(Authorizable $user, UserProfile $userProfile): bool
-    {
-        return $user->can(UserProfilePolicyEnum::FORCE_DELETE->value);
-    }
-
-    public function forceDeleteAny(Authorizable $user): bool
-    {
-        return $user->can(UserProfilePolicyEnum::FORCE_DELETE_ANY->value);
-    }
-
-    public function replicate(Authorizable $user, UserProfile $userProfile): bool
-    {
-        return $user->can(UserProfilePolicyEnum::REPLICATE->value);
-    }
-
-    public function restore(Authorizable $user, UserProfile $userProfile): bool
-    {
-        return $user->can(UserProfilePolicyEnum::RESTORE->value);
-    }
-
-    public function restoreAny(Authorizable $user): bool
-    {
-        return $user->can(UserProfilePolicyEnum::RESTORE_ANY->value);
-    }
-
-    public function update(Authorizable $user, UserProfile $userProfile): bool
-    {
-        return $user->can(UserProfilePolicyEnum::UPDATE->value);
-    }
-
-    public function view(Authorizable $user, UserProfile $userProfile): bool
-    {
-        return $user->can(UserProfilePolicyEnum::VIEW->value);
-    }
-
-    public function viewAny(Authorizable $user): bool
-    {
-        return $user->can(UserProfilePolicyEnum::VIEW_ANY->value);
+        return UserProfilePolicyEnum::class;
     }
 }

@@ -6,27 +6,24 @@ namespace Misaf\VendraUserProfile;
 
 use Filament\Contracts\Plugin;
 use Filament\Panel;
+use Misaf\VendraSupport\Filament\Concerns\ResolvesPluginInstances;
 
 final class UserProfilePlugin implements Plugin
 {
+    use ResolvesPluginInstances;
+
+    public const string ID = 'vendra-user-profile';
+
     public function getId(): string
     {
-        return 'vendra-user-profile';
-    }
-
-    public static function make(): static
-    {
-        /** @var static $plugin */
-        $plugin = app(static::class);
-
-        return $plugin;
+        return self::ID;
     }
 
     public function register(Panel $panel): void
     {
-        $panel->discoverClusters(
-            in: __DIR__ . '/Filament/Clusters',
-            for: 'Misaf\\VendraUserProfile\\Filament\\Clusters',
+        $panel->discoverResources(
+            in: __DIR__.'/Filament/Clusters/Resources',
+            for: 'Misaf\\VendraUserProfile\\Filament\\Clusters\\Resources',
         );
     }
 
